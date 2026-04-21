@@ -8,122 +8,107 @@ import net.minecraft.potion.Potion;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
-import sorazodia.survival.config.ConfigHandler;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import sorazodia.survival.config.ConfigHandler;
 
-public class EntityTickEvent
-{
-	private float assistIncrease = 0;
-	private boolean hasStepAssist = false;
-	private float stepAssistBoost = 0;
+public class EntityTickEvent {
 
-	@SubscribeEvent
-	public void playerUpdate(LivingUpdateEvent updateEvent)
-	{
-		EntityLivingBase entity = updateEvent.entityLiving;
+    private float assistIncrease = 0;
+    private boolean hasStepAssist = false;
+    private float stepAssistBoost = 0;
 
-		if (ConfigHandler.applyStepAssist())
-			stepAssist(entity);
+    @SubscribeEvent
+    public void playerUpdate(LivingUpdateEvent updateEvent) {
+        EntityLivingBase entity = updateEvent.entityLiving;
 
-		if (ConfigHandler.doBurn())
-			burnPlayer(entity);
+        if (ConfigHandler.applyStepAssist()) stepAssist(entity);
 
-		if (ConfigHandler.doCollision())
-			entityCollide(entity);
+        if (ConfigHandler.doBurn()) burnPlayer(entity);
 
-	}
+        if (ConfigHandler.doCollision()) entityCollide(entity);
 
-	private void entityCollide(EntityLivingBase entity)
-	{
-		double r = 0.22;
-		AxisAlignedBB box = entity.boundingBox.expand(r, 0.0, r);
-		for (Object o : entity.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, box))
-		{
-			EntityLivingBase living = (EntityLivingBase) o;
-			entity.applyEntityCollision(living);
-		}
-	}
+    }
 
-	private void stepAssist(EntityLivingBase entity)
-	{
-		if (entity.getActivePotionEffect(Potion.jump) != null)
-		{
-			assistIncrease = entity.getActivePotionEffect(Potion.jump).getAmplifier() + 1;
+    private void entityCollide(EntityLivingBase entity) {
+        double r = 0.22;
+        AxisAlignedBB box = entity.boundingBox.expand(r, 0.0, r);
+        for (Object o : entity.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, box)) {
+            EntityLivingBase living = (EntityLivingBase) o;
+            entity.applyEntityCollision(living);
+        }
+    }
 
-			if (hasStepAssist)
-			{
-				entity.stepHeight = assistIncrease + stepAssistBoost;
-			} else
-				entity.stepHeight = assistIncrease;
-		} else
-		{
-			entity.stepHeight -= assistIncrease;
-			assistIncrease = 0;
-			if (entity.stepHeight >= 1.0)
-			{
-				hasStepAssist = true;
-				stepAssistBoost = entity.stepHeight;
-			}
-		}
-	}
+    private void stepAssist(EntityLivingBase entity) {
+        if (entity.getActivePotionEffect(Potion.jump) != null) {
+            assistIncrease = entity.getActivePotionEffect(Potion.jump)
+                .getAmplifier() + 1;
 
-	private void burnPlayer(EntityLivingBase entity)
-	{
-		if (entity.dimension == -1)
-		{
-			World world = entity.worldObj;
-			Block block = world.getBlock((int) entity.posX, (int) entity.posY - 1, (int) entity.posZ);
-			int burnTime = 5;
+            if (hasStepAssist) {
+                entity.stepHeight = assistIncrease + stepAssistBoost;
+            } else entity.stepHeight = assistIncrease;
+        } else {
+            entity.stepHeight -= assistIncrease;
+            assistIncrease = 0;
+            if (entity.stepHeight >= 1.0) {
+                hasStepAssist = true;
+                stepAssistBoost = entity.stepHeight;
+            }
+        }
+    }
 
-			if (entity instanceof EntityPlayer)
-			{
-				EntityPlayer player = (EntityPlayer) entity;
-				if (!player.capabilities.isCreativeMode && player.getActivePotionEffect(Potion.fireResistance) == null && (block == Blocks.netherrack || block == Blocks.quartz_ore))
-				{
-					switch (world.difficultySetting)
-					{
-					case PEACEFUL:
-						burnTime = 1;
-						break;
-					case EASY:
-						burnTime = 1;
-						break;
-					case NORMAL:
-						burnTime = 5;
-						break;
-					case HARD:
-						burnTime = 10;
-						break;
-					default:
-						burnTime = 5;
-						break;
-					}
-					player.setFire(burnTime);
-				}
-			} else if (((entity.getActivePotionEffect(Potion.fireResistance) == null || !entity.isImmuneToFire())) && (block == Blocks.netherrack || block == Blocks.quartz_ore))
-			{
-				switch (world.difficultySetting)
-				{
-				case PEACEFUL:
-					burnTime = 1;
-					break;
-				case EASY:
-					burnTime = 1;
-					break;
-				case NORMAL:
-					burnTime = 5;
-					break;
-				case HARD:
-					burnTime = 10;
-					break;
-				default:
-					burnTime = 5;
-					break;
-				}
-				entity.setFire(burnTime);
+    private void burnPlayer(EntityLivingBase entity) {
+        if (entity.dimension == -1) {
+            World world = entity.worldObj;
+            Block block = world.getBlock((int) entity.posX, (int) entity.posY - 1, (int) entity.posZ);
+            int burnTime = 5;
 
-			}
-		}
-	}
+            if (entity instanceof EntityPlayer) {
+                EntityPlayer player = (EntityPlayer) entity;
+                if (!player.capabilities.isCreativeMode && player.getActivePotionEffect(Potion.fireResistance) == null
+                    && (block == Blocks.netherrack || block == Blocks.quartz_ore)) {
+                    switch (world.difficultySetting) {
+                        case PEACEFUL:
+                            burnTime = 1;
+                            break;
+                        case EASY:
+                            burnTime = 1;
+                            break;
+                        case NORMAL:
+                            burnTime = 5;
+                            break;
+                        case HARD:
+                            burnTime = 10;
+                            break;
+                        default:
+                            burnTime = 5;
+                            break;
+                    }
+                    player.setFire(burnTime);
+                }
+            } else if (((entity.getActivePotionEffect(Potion.fireResistance) == null || !entity.isImmuneToFire()))
+                && (block == Blocks.netherrack || block == Blocks.quartz_ore)) {
+                    switch (world.difficultySetting) {
+                        case PEACEFUL:
+                            burnTime = 1;
+                            break;
+                        case EASY:
+                            burnTime = 1;
+                            break;
+                        case NORMAL:
+                            burnTime = 5;
+                            break;
+                        case HARD:
+                            burnTime = 10;
+                            break;
+                        default:
+                            burnTime = 5;
+                            break;
+                    }
+                    entity.setFire(burnTime);
+
+                }
+        }
+    }
 
 }
